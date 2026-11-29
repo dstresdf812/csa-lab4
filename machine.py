@@ -24,7 +24,7 @@ class DataPath:
         self.memory_size = memory_size
         self.memory = bytearray(memory_size)
         self.memory[: len(binary_code)] = binary_code
-        self.data_address = 0
+        self.last_mem_access: tuple[str, int, int, int] | None = None
         self.sp = 0x8000
         self.a = 0
         self.b = 0
@@ -34,7 +34,10 @@ class DataPath:
         self.receive_byte: int | None = None
 
     def read_bytes(self, size: int, addr: int) -> bytearray:
-        return self.memory[addr : addr + size]
+        raw = self.memory[addr: addr + size]
+        value = int.from_bytes(raw, "little")
+        self.last_mem_access = ("R", addr, size, value)
+        return raw
 
     def read(self, size: int, addr: int, signed: bool = False) -> int:
         return int.from_bytes(
@@ -44,8 +47,10 @@ class DataPath:
     def write(self, size: int, addr: int, data: int | None) -> None:
         if data is None:
             raise TypeError("Cannot write an uninitialized value")
-        data_bytes = (data & 0xFFFFFFFF).to_bytes(4, "little")
-        self.memory[addr : addr + size] = data_bytes[:size]
+
+        raw = (data & 0xFFFFFFFF).to_bytes(4, "little")[:size]
+        self.memory[addr: addr + size] = raw
+        self.last_mem_access = ("W", addr, size, int.from_bytes(raw, "little"))
 
     def receive_input(self, byte: int) -> None:
         self.receive_ready = True
@@ -71,6 +76,9 @@ class ControlUnit:
     def process_next_tick(self):
         if self.state == State.STOP or self.state == State.FAULT:
             raise StopIteration()
+
+        self.data_path.last_mem_access = None
+
         if self.state == State.FETCH:
             if self.is_int == 0 and self.data_path.receive_ready:
                 self.SPC = self.program_counter
@@ -460,15 +468,21 @@ class ControlUnit:
 
     def __repr__(self):
         pc = self.program_counter
-        address = self.data_path.data_address
+        access = self.data_path.last_mem_access
+        mem = "—"
+
+        if access is not None:
+            op, addr, size, value = access
+            mem = f"{op}{size * 8:<2} {addr:#06x} 0x{value:0{size * 2}X}"
+
         state_repr = (
-            f"TICK: {self._tick:3} PC: {pc:5}/{pc:#06x} ADDR: {address:3} "
-            f"MEM_OUT: {self.data_path.memory[address]} SP: {self.data_path.sp} "
-            f"STATE: {self.state:13} INT: {self.is_int}"
+            f"TICK: {self._tick:5} PC: {pc:6}/{pc:#06x} "
+            f"MEM: {mem:<23} SP: {self.data_path.sp:5} "
+            f"STATE: {self.state:14} INT: {str(self.is_int):<5}"
         )
 
         if self.IR is None:
-            return state_repr
+            return state_repr.rstrip()
         instr = from_bytes(self.IR)[0]
         opcode = instr["opcode"]
         instr_repr = str(opcode)
@@ -486,7 +500,7 @@ class ControlUnit:
         ):
             instr_repr = ""
             instr_hex = ""
-        return f"{state_repr} \t{instr_repr:<19} [{instr_hex}]"
+        return f"{state_repr} {instr_repr:<19} [{instr_hex}]"
 
 
 def simulation(binary_code, input_tokens, memory_size, limit):
