@@ -1,22 +1,19 @@
-#!/usr/bin/python3
-"""Транслятор brainfuck в машинный код.
-"""
-
 import os
 import sys
 
 from isa import Opcode, Term, to_bytes, to_hex, write_json
+
 
 def text2terms(text):
     terms = []
     for line_num, line in enumerate(text.split("\n"), 1):
         index = 0
         string = ""
-        while (index <= len(line) - 1):
+        while index <= len(line) - 1:
             symbol = line[index]
-            if (symbol == ";"):
+            if symbol == ";":
                 break
-            if (symbol == '"'):
+            if symbol == '"':
                 if string:
                     terms.append(Term(line_num, index - len(string) + 1, string))
                     string = ""
@@ -25,25 +22,25 @@ def text2terms(text):
                 index += 1
 
                 while index < len(line) and line[index] != '"':
-                    if line[index] == '\\':
+                    if line[index] == "\\":
                         index += 1
                     index += 1
 
                 if index >= len(line):
                     raise ValueError("unbalanced brackets!")
 
-                terms.append(Term(line_num, start + 1, line[start:index+1]))
+                terms.append(Term(line_num, start + 1, line[start : index + 1]))
                 index += 1
                 continue
 
             if symbol.isspace():
-                if (string != ""):
+                if string != "":
                     terms.append(Term(line_num, index - len(string) + 1, string))
                 string = ""
                 index += 1
                 continue
             if symbol in "()":
-                if (string != ""):
+                if string != "":
                     terms.append(Term(line_num, index - len(string) + 1, string))
                     string = ""
                 terms.append(Term(line_num, index - len(string) + 1, symbol))
@@ -52,15 +49,15 @@ def text2terms(text):
             else:
                 string += symbol
                 index += 1
-        if (string != ""):
+        if string != "":
             terms.append(Term(line_num, index - len(string) + 1, string))
     return terms
 
+
 def parse_expression(terms, index):
-    if (index < len(terms)):
-        if (terms[index].symbol == ")"):
-            raise ValueError("unbalanced brackets!")
-    if (terms[index].symbol == "("):
+    if index < len(terms) and terms[index].symbol == ")":
+        raise ValueError("unbalanced brackets!")
+    if terms[index].symbol == "(":
         index = index + 1
         items = []
         while index < len(terms) and terms[index].symbol != ")":
@@ -95,17 +92,20 @@ def parse_expression(terms, index):
     except ValueError:
         return (terms[index].symbol, index + 1)
 
-global irq_addr
+
+irq_addr: int
+
+
 def translate(text):
-    def emit(expr, params=[], h=0):
-        if (isinstance(expr, int)):
+    def emit(expr, params=(), h=0):
+        if isinstance(expr, int):
             code.append({"opcode": Opcode.PUSHI, "arg": expr})
             return
         if isinstance(expr, bytes):
             code.append({"opcode": Opcode.PUSHI, "arg": expr})
             return
         if not isinstance(expr, list) and not isinstance(expr[0], str):
-            raise ValueError("wrong expression!")
+            raise TypeError("wrong expression!")
 
         if isinstance(expr, str) and expr in params:
             offset = 4 * (params.index(expr) - len(params) - 1 - h)
@@ -120,9 +120,9 @@ def translate(text):
             code.append({"opcode": Opcode.PUSHI, "arg": expr})
             return
         operator, *args = expr
-        if (operator in functions):
+        if operator in functions:
             for i, arg in enumerate(args):
-                emit(arg, params, h+i)
+                emit(arg, params, h + i)
             call_index = len(code)
             code.append({"opcode": Opcode.CALL, "arg": -1})
             calls.setdefault(operator, []).append(call_index)
@@ -130,13 +130,13 @@ def translate(text):
         if operator == "setq":
             name, value = args
             if name not in variables:
-                raise ValueError(f"wrong variable name!")
+                raise ValueError("wrong variable name!")
 
             emit(value, params, h)
             code.append({"opcode": Opcode.PUSHI, "arg": name})
             code.append({"opcode": Opcode.STW})
             return
-        if (operator == "if"):
+        if operator == "if":
             condition, then_br, else_br = args
             emit(condition, params, h)
             jz_index = len(code)
@@ -150,7 +150,7 @@ def translate(text):
             emit(else_br, params, h)
             code[jmp_index] = {"opcode": Opcode.JMP, "arg": 4 + 4 * len(code)}
             return
-        if (operator == "while"):
+        if operator == "while":
             start_pc = 4 + 4 * len(code)
             condition, body = args
             emit(condition, params, h)
@@ -188,33 +188,40 @@ def translate(text):
         if operator == "write-byte":
             value, addr = args
             emit(value, params, h)
-            emit(addr, params, h+1)
+            emit(addr, params, h + 1)
             code.append({"opcode": Opcode.STB})
             return
         if operator == "write-word":
             value, addr = args
             emit(value, params, h)
-            emit(addr, params, h+1)
+            emit(addr, params, h + 1)
             code.append({"opcode": Opcode.STW})
             return
         if operator not in operands:
             raise ValueError("wrong operand!")
 
         left, right = args
-        emit(left,params,h)
-        emit(right,params,h+1)
-        code.append({"opcode": operands.get(operator)})
+        emit(left, params, h)
+        emit(right, params, h + 1)
+        code.append({"opcode": operands[operator]})
 
-    operands = {"+": Opcode.ADD, "-": Opcode.SUB, "*": Opcode.MUL,
-                "div": Opcode.DIV, "mod": Opcode.MOD, "=": Opcode.EQ,
-                "<": Opcode.SLT, "u<": Opcode.ULT}
-    code = []
+    operands = {
+        "+": Opcode.ADD,
+        "-": Opcode.SUB,
+        "*": Opcode.MUL,
+        "div": Opcode.DIV,
+        "mod": Opcode.MOD,
+        "=": Opcode.EQ,
+        "<": Opcode.SLT,
+        "u<": Opcode.ULT,
+    }
+    code: list[dict[str, Opcode | int | str | bytes]] = []
     terms = text2terms(text)
     forms = []
     index = 0
     functions = {}
-    calls = {}
-    variables = {}
+    calls: dict[str, list[int]] = {}
+    variables: dict[str, int] = {}
     data = bytearray()
     addresses = {}
     buffers = {}
@@ -222,11 +229,11 @@ def translate(text):
     global irq_addr
     while index < len(terms):
         expression, index = parse_expression(terms, index)
-        if (isinstance(expression, list) and expression and expression[0] == "defun"):
+        if isinstance(expression, list) and expression and expression[0] == "defun":
             name, params, *body = expression[1:]
             functions[name] = {"params": params, "body": body}
             continue
-        if (isinstance(expression, list) and expression and expression[0] == "defword"):
+        if isinstance(expression, list) and expression and expression[0] == "defword":
             name, params = expression[1:]
             if variables.get(name) != None:
                 raise ValueError("varible already exists!")
@@ -236,7 +243,11 @@ def translate(text):
             name, size = expression[1:]
             buffers[name] = size
             continue
-        if (isinstance(expression, list) and expression and expression[0] == "on-interrupt"):
+        if (
+            isinstance(expression, list)
+            and expression
+            and expression[0] == "on-interrupt"
+        ):
             interruption_body = expression[1:]
             continue
 
@@ -252,7 +263,7 @@ def translate(text):
         function["addr"] = 4 + 4 * len(code)
         for form in function["body"]:
             emit(form, function["params"])
-        code.append({"opcode": Opcode.RET, "arg": -4*len(function["params"])})
+        code.append({"opcode": Opcode.RET, "arg": -4 * len(function["params"])})
 
     if interruption_body:
         irq_addr = 4 + 4 * len(code)
@@ -285,20 +296,17 @@ def translate(text):
 
     return code, bytes(data)
 
+
 def main(source, target):
-    """Функция запуска транслятора. Параметры -- исходный и целевой файлы."""
     with open(source, encoding="utf-8") as f:
         source = f.read()
 
     code, data = translate(source)
-    global irq_addr
     binary_code = irq_addr.to_bytes(4, "little") + to_bytes(code) + data
     hex_code = to_hex(code)
 
-    # Убедимся, что каталог назначения существует
     os.makedirs(os.path.dirname(os.path.abspath(target)) or ".", exist_ok=True)
 
-    # Запишим выходные файлы
     if target.endswith(".bin"):
         with open(target, "wb") as f:
             f.write(binary_code)
@@ -307,12 +315,12 @@ def main(source, target):
     else:
         write_json(target, code)
 
-    # Обратите внимание, что память данных не экспортируется в файл, так как
-    # в случае brainfuck она может быть инициализирована только 0.
     print("source LoC:", len(source.split("\n")), "code instr:", len(code))
 
 
 if __name__ == "__main__":
-    assert len(sys.argv) == 3, "Wrong arguments: translator.py <input_file> <target_file>"
+    assert len(sys.argv) == 3, (
+        "Wrong arguments: translator.py <input_file> <target_file>"
+    )
     _, source, target = sys.argv
     main(source, target)
