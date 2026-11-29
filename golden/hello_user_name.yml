@@ -1,0 +1,223 @@
+out_output: "What is your name?\nHello, Dima!\n"
+out_ticks: 3103
+
+in_stdin: |-
+  1400 44
+  1528 69
+  1656 6D
+  1784 61
+  1912 0A
+
+in_source: |-
+  (defword print-index 0)
+  (defword name-length 0)
+  (defword line-ready 0)
+  (defbuf name-buffer 132)
+
+  (defun after (ignored value)
+    value)
+
+  (defun print-bytes (addr count)
+    (after (setq print-index -1)
+           (while (< (setq print-index (+ print-index 1)) count)
+             (out (read-byte (+ addr print-index))))))
+
+  (defun print-str (s)
+    (print-bytes (+ s 4) (read-word s)))
+
+  (defun save-char (byte)
+    (if line-ready
+        0
+        (if (+ (= byte 10) (= byte 256))
+            (setq line-ready 1)
+            (if (< name-length 128)
+                (after (write-byte byte (+ (+ name-buffer 4) name-length))
+                       (setq name-length (+ name-length 1)))
+                0))))
+
+  (on-interrupt (save-char (in)))
+
+  (defun read-line ()
+    (after (while (= line-ready 0) 0)
+           (after (write-word name-length name-buffer) name-buffer)))
+
+  (defun greet (name)
+    (after (print-str "Hello, ")
+           (after (print-str name) (print-str "!\n"))))
+
+  (print-str "What is your name?\n")
+  (greet (read-line))
+
+out_log: |-
+  DEBUG    root:machine.py:508 TICK:   0 PC:     4/0x0004 ADDR:   0 MEM_OUT: 204 SP: 32768 STATE: State.FETCH   INT: False
+  DEBUG    root:machine.py:515 TICK:   1 PC:     8/0x0008 ADDR:   0 MEM_OUT: 204 SP: 32768 STATE: State.T1      INT: False 	push immediate 620  [0100026C]
+  DEBUG    root:machine.py:515 TICK:   2 PC:     8/0x0008 ADDR:   0 MEM_OUT: 204 SP: 32772 STATE: State.FETCH   INT: False 	                    []
+  DEBUG    root:machine.py:515 TICK:   3 PC:    12/0x000c ADDR:   0 MEM_OUT: 204 SP: 32772 STATE: State.T1      INT: False 	call 144            [22000090]
+  DEBUG    root:machine.py:515 TICK:   4 PC:   144/0x0090 ADDR:   0 MEM_OUT: 204 SP: 32776 STATE: State.FETCH   INT: False 	                    []
+  DEBUG    root:machine.py:515 TICK:   5 PC:   148/0x0094 ADDR:   0 MEM_OUT: 204 SP: 32776 STATE: State.T1      INT: False 	lea -8              [03FFFFF8]
+  DEBUG    root:machine.py:515 TICK:   6 PC:   148/0x0094 ADDR:   0 MEM_OUT: 204 SP: 32780 STATE: State.FETCH   INT: False 	                    []
+  DEBUG    root:machine.py:515 TICK:   7 PC:   152/0x0098 ADDR:   0 MEM_OUT: 204 SP: 32780 STATE: State.T1      INT: False 	ldw                 [04000000]
+  DEBUG    root:machine.py:515 TICK:   8 PC:   152/0x0098 ADDR:   0 MEM_OUT: 204 SP: 32780 STATE: State.T2      INT: False 	ldw                 [04000000]
+  DEBUG    root:machine.py:515 TICK:   9 PC:   152/0x0098 ADDR:   0 MEM_OUT: 204 SP: 32780 STATE: State.T3      INT: False 	ldw                 [04000000]
+  DEBUG    root:machine.py:515 TICK:  10 PC:   152/0x0098 ADDR:   0 MEM_OUT: 204 SP: 32780 STATE: State.FETCH   INT: False 	                    []
+  DEBUG    root:machine.py:515 TICK:  11 PC:   156/0x009c ADDR:   0 MEM_OUT: 204 SP: 32780 STATE: State.T1      INT: False 	push immediate 4    [01000004]
+  DEBUG    root:machine.py:515 TICK:  12 PC:   156/0x009c ADDR:   0 MEM_OUT: 204 SP: 32784 STATE: State.FETCH   INT: False 	                    []
+  DEBUG    root:machine.py:515 TICK:  13 PC:   160/0x00a0 ADDR:   0 MEM_OUT: 204 SP: 32784 STATE: State.T1      INT: False 	add                 [10000000]
+  DEBUG    root:machine.py:515 TICK:  14 PC:   160/0x00a0 ADDR:   0 MEM_OUT: 204 SP: 32784 STATE: State.T2      INT: False 	add                 [10000000]
+  DEBUG    root:machine.py:515 TICK:  15 PC:   160/0x00a0 ADDR:   0 MEM_OUT: 204 SP: 32784 STATE: State.T3      INT: False 	add                 [10000000]
+  DEBUG    root:machine.py:515 TICK:  16 PC:   160/0x00a0 ADDR:   0 MEM_OUT: 204 SP: 32780 STATE: State.FETCH   INT: False 	                    []
+  DEBUG    root:machine.py:515 TICK:  17 PC:   164/0x00a4 ADDR:   0 MEM_OUT: 204 SP: 32780 STATE: State.T1      INT: False 	lea -12             [03FFFFF4]
+  DEBUG    root:machine.py:515 TICK:  18 PC:   164/0x00a4 ADDR:   0 MEM_OUT: 204 SP: 32784 STATE: State.FETCH   INT: False 	                    []
+  DEBUG    root:machine.py:515 TICK:  19 PC:   168/0x00a8 ADDR:   0 MEM_OUT: 204 SP: 32784 STATE: State.T1      INT: False 	ldw                 [04000000]
+  DEBUG    root:machine.py:515 TICK:  20 PC:   168/0x00a8 ADDR:   0 MEM_OUT: 204 SP: 32784 STATE: State.T2      INT: False 	ldw                 [04000000]
+  DEBUG    root:machine.py:515 TICK:  21 PC:   168/0x00a8 ADDR:   0 MEM_OUT: 204 SP: 32784 STATE: State.T3      INT: False 	ldw                 [04000000]
+  DEBUG    root:machine.py:515 TICK:  22 PC:   168/0x00a8 ADDR:   0 MEM_OUT: 204 SP: 32784 STATE: State.FETCH   INT: False 	                    []
+  DEBUG    root:machine.py:515 TICK:  23 PC:   172/0x00ac ADDR:   0 MEM_OUT: 204 SP: 32784 STATE: State.T1      INT: False 	ldw                 [04000000]
+  DEBUG    root:machine.py:515 TICK:  24 PC:   172/0x00ac ADDR:   0 MEM_OUT: 204 SP: 32784 STATE: State.T2      INT: False 	ldw                 [04000000]
+  DEBUG    root:machine.py:515 TICK:  25 PC:   172/0x00ac ADDR:   0 MEM_OUT: 204 SP: 32784 STATE: State.T3      INT: False 	ldw                 [04000000]
+  DEBUG    root:machine.py:515 TICK:  26 PC:   172/0x00ac ADDR:   0 MEM_OUT: 204 SP: 32784 STATE: State.FETCH   INT: FalEOF
+
+out_log_tail: |-
+  DEBUG    root:machine.py:515 TICK: 3095 PC:   456/0x01c8 ADDR:   0 MEM_OUT: 204 SP: 32780 STATE: State.FETCH   INT: False 	                    []
+  DEBUG    root:machine.py:515 TICK: 3096 PC:   460/0x01cc ADDR:   0 MEM_OUT: 204 SP: 32780 STATE: State.T1      INT: False 	ret -4              [23FFFFFC]
+  DEBUG    root:machine.py:515 TICK: 3097 PC:   460/0x01cc ADDR:   0 MEM_OUT: 204 SP: 32776 STATE: State.T2      INT: False 	ret -4              [23FFFFFC]
+  DEBUG    root:machine.py:515 TICK: 3098 PC:   460/0x01cc ADDR:   0 MEM_OUT: 204 SP: 32772 STATE: State.T3      INT: False 	ret -4              [23FFFFFC]
+  DEBUG    root:machine.py:515 TICK: 3099 PC:    24/0x0018 ADDR:   0 MEM_OUT: 204 SP: 32772 STATE: State.FETCH   INT: False 	                    []
+  DEBUG    root:machine.py:515 TICK: 3100 PC:    28/0x001c ADDR:   0 MEM_OUT: 204 SP: 32772 STATE: State.T1      INT: False 	drop                [02000000]
+  DEBUG    root:machine.py:515 TICK: 3101 PC:    28/0x001c ADDR:   0 MEM_OUT: 204 SP: 32768 STATE: State.FETCH   INT: False 	                    []
+  DEBUG    root:machine.py:515 TICK: 3102 PC:    32/0x0020 ADDR:   0 MEM_OUT: 204 SP: 32768 STATE: State.T1      INT: False 	halt                [FF000000]
+  DEBUG    root:machine.py:515 TICK: 3103 PC:    32/0x0020 ADDR:   0 MEM_OUT: 204 SP: 32768 STATE: State.STOP    INT: False 	                    []
+  INFO     root:machine.py:523 output_buffer: [87, 104, 97, 116, 32, 105, 115, 32, 121, 111, 117, 114, 32, 110, 97, 109, 101, 63, 10, 72, 101, 108, 108, 111, 44, 32, 68, 105, 109, 97, 33, 10]
+
+out_code: !!binary |
+  zAEAAGwCAAGQAAAiAAAAAmABACKkAQAiAAAAAgAAAP/4//8DAAAABPj//yP///8B3AEAAQAAAAbc
+  AQABAAAABAEAAAEAAAAQ3AEAAQAAAAbw//8DAAAABAAAABaEAAAh8P//AwAAAATcAQABAAAABAAA
+  ABAAAAAFAAAAMQAAAAI4AAAgAAAAASAAACL4//8j+P//AwAAAAQEAAABAAAAEPT//wMAAAAEAAAA
+  BCwAACL8//8j5AEAAQAAAATIAAAhAAAAAVwBACD4//8DAAAABAoAAAEAAAAV9P//AwAAAAQAAQAB
+  AAAAFQAAABAAAQAhAQAAAeQBAAEAAAAGXAEAIOABAAEAAAAEgAAAAQAAABZYAQAh+P//AwAAAATo
+  AQABBAAAAQAAABDgAQABAAAABAAAABAAAAAH4AEAAQAAAAQBAAABAAAAEOABAAEAAAAGIAAAIlwB
+  ACAAAAAB/P//I+QBAAEAAAAEAAAAAQAAABWAAQAhAAAAAQAAAAJgAQAgAAAAAeABAAEAAAAE6AEA
+  AQAAAAboAQABIAAAIiAAACIAAAAjhAIAAZAAACL0//8DAAAABJAAACKQAgABkAAAIiAAACIgAAAi
+  /P//IwAAADC0AAAiAAAAAgAAADIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+  AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+  AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAATAAAAV2hh
+  dCBpcyB5b3VyIG5hbWU/CgAHAAAASGVsbG8sIAACAAAAIQo=
+out_code_hex: |-
+  0004 - 0100026C - PUSHI 620
+  0008 - 22000090 - CALL 144
+  000C - 02000000 - DROP
+  0010 - 22000160 - CALL 352
+  0014 - 220001A4 - CALL 420
+  0018 - 02000000 - DROP
+  001C - FF000000 - HALT
+  0020 - 03FFFFF8 - LEA -8
+  0024 - 04000000 - LDW
+  0028 - 23FFFFF8 - RET -8
+  002C - 01FFFFFF - PUSHI -1
+  0030 - 010001DC - PUSHI 476
+  0034 - 06000000 - STW
+  0038 - 010001DC - PUSHI 476
+  003C - 04000000 - LDW
+  0040 - 01000001 - PUSHI 1
+  0044 - 10000000 - ADD
+  0048 - 010001DC - PUSHI 476
+  004C - 06000000 - STW
+  0050 - 03FFFFF0 - LEA -16
+  0054 - 04000000 - LDW
+  0058 - 16000000 - SLT
+  005C - 21000084 - JZ 132
+  0060 - 03FFFFF0 - LEA -16
+  0064 - 04000000 - LDW
+  0068 - 010001DC - PUSHI 476
+  006C - 04000000 - LDW
+  0070 - 10000000 - ADD
+  0074 - 05000000 - LDB
+  0078 - 31000000 - OUT
+  007C - 02000000 - DROP
+  0080 - 20000038 - JMP 56
+  0084 - 01000000 - PUSHI 0
+  0088 - 22000020 - CALL 32
+  008C - 23FFFFF8 - RET -8
+  0090 - 03FFFFF8 - LEA -8
+  0094 - 04000000 - LDW
+  0098 - 01000004 - PUSHI 4
+  009C - 10000000 - ADD
+  00A0 - 03FFFFF4 - LEA -12
+  00A4 - 04000000 - LDW
+  00A8 - 04000000 - LDW
+  00AC - 2200002C - CALL 44
+  00B0 - 23FFFFFC - RET -4
+  00B4 - 010001E4 - PUSHI 484
+  00B8 - 04000000 - LDW
+  00BC - 210000C8 - JZ 200
+  00C0 - 01000000 - PUSHI 0
+  00C4 - 2000015C - JMP 348
+  00C8 - 03FFFFF8 - LEA -8
+  00CC - 04000000 - LDW
+  00D0 - 0100000A - PUSHI 10
+  00D4 - 15000000 - EQ
+  00D8 - 03FFFFF4 - LEA -12
+  00DC - 04000000 - LDW
+  00E0 - 01000100 - PUSHI 256
+  00E4 - 15000000 - EQ
+  00E8 - 10000000 - ADD
+  00EC - 21000100 - JZ 256
+  00F0 - 01000001 - PUSHI 1
+  00F4 - 010001E4 - PUSHI 484
+  00F8 - 06000000 - STW
+  00FC - 2000015C - JMP 348
+  0100 - 010001E0 - PUSHI 480
+  0104 - 04000000 - LDW
+  0108 - 01000080 - PUSHI 128
+  010C - 16000000 - SLT
+  0110 - 21000158 - JZ 344
+  0114 - 03FFFFF8 - LEA -8
+  0118 - 04000000 - LDW
+  011C - 010001E8 - PUSHI 488
+  0120 - 01000004 - PUSHI 4
+  0124 - 10000000 - ADD
+  0128 - 010001E0 - PUSHI 480
+  012C - 04000000 - LDW
+  0130 - 10000000 - ADD
+  0134 - 07000000 - STB
+  0138 - 010001E0 - PUSHI 480
+  013C - 04000000 - LDW
+  0140 - 01000001 - PUSHI 1
+  0144 - 10000000 - ADD
+  0148 - 010001E0 - PUSHI 480
+  014C - 06000000 - STW
+  0150 - 22000020 - CALL 32
+  0154 - 2000015C - JMP 348
+  0158 - 01000000 - PUSHI 0
+  015C - 23FFFFFC - RET -4
+  0160 - 010001E4 - PUSHI 484
+  0164 - 04000000 - LDW
+  0168 - 01000000 - PUSHI 0
+  016C - 15000000 - EQ
+  0170 - 21000180 - JZ 384
+  0174 - 01000000 - PUSHI 0
+  0178 - 02000000 - DROP
+  017C - 20000160 - JMP 352
+  0180 - 01000000 - PUSHI 0
+  0184 - 010001E0 - PUSHI 480
+  0188 - 04000000 - LDW
+  018C - 010001E8 - PUSHI 488
+  0190 - 06000000 - STW
+  0194 - 010001E8 - PUSHI 488
+  0198 - 22000020 - CALL 32
+  019C - 22000020 - CALL 32
+  01A0 - 23000000 - RET 0
+  01A4 - 01000284 - PUSHI 644
+  01A8 - 22000090 - CALL 144
+  01AC - 03FFFFF4 - LEA -12
+  01B0 - 04000000 - LDW
+  01B4 - 22000090 - CALL 144
+  01B8 - 01000290 - PUSHI 656
+  01BC - 22000090 - CALL 144
+  01C0 - 22000020 - CALL 32
+  01C4 - 22000020 - CALL 32
+  01C8 - 23FFFFFC - RET -4
+  01CC - 30000000 - IN
+  01D0 - 220000B4 - CALL 180
+  01D4 - 02000000 - DROP
+  01D8 - 32000000 - IRET
