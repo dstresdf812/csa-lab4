@@ -1,7 +1,8 @@
-out_output: "Hello, world!\n"
+out_output: |
+  Hello, world!
 out_ticks: 927
 
-in_stdin: ""
+in_stdin: ''
 
 in_source: |-
   (defun print-bytes (addr remaining)
@@ -16,45 +17,43 @@ in_source: |-
   (print-pstr "Hello, world!\n")
 
 out_log: |-
-  DEBUG    machine:simulation TICK:   0 PC:     4/0x0004 ADDR:   0 MEM_OUT: 16 SP: 32768 STATE: State.FETCH   INT: False
-  DEBUG    machine:simulation TICK:   1 PC:     8/0x0008 ADDR:   0 MEM_OUT: 16 SP: 32768 STATE: State.T1      INT: False 	push immediate 144  [01000090]
-  DEBUG    machine:simulation TICK:   2 PC:     8/0x0008 ADDR:   0 MEM_OUT: 16 SP: 32772 STATE: State.FETCH   INT: False 	                    []
-  DEBUG    machine:simulation TICK:   3 PC:    12/0x000c ADDR:   0 MEM_OUT: 16 SP: 32772 STATE: State.T1      INT: False 	call 108            [2200006C]
-  DEBUG    machine:simulation TICK:   4 PC:   108/0x006c ADDR:   0 MEM_OUT: 16 SP: 32776 STATE: State.FETCH   INT: False 	                    []
-  DEBUG    machine:simulation TICK:   5 PC:   112/0x0070 ADDR:   0 MEM_OUT: 16 SP: 32776 STATE: State.T1      INT: False 	lea -8              [03FFFFF8]
-  DEBUG    machine:simulation TICK:   6 PC:   112/0x0070 ADDR:   0 MEM_OUT: 16 SP: 32780 STATE: State.FETCH   INT: False 	                    []
-  DEBUG    machine:simulation TICK:   7 PC:   116/0x0074 ADDR:   0 MEM_OUT: 16 SP: 32780 STATE: State.T1      INT: False 	ldw                 [04000000]
-  DEBUG    machine:simulation TICK:   8 PC:   116/0x0074 ADDR:   0 MEM_OUT: 16 SP: 32780 STATE: State.T2      INT: False 	ldw                 [04000000]
-  DEBUG    machine:simulation TICK:   9 PC:   116/0x0074 ADDR:   0 MEM_OUT: 16 SP: 32780 STATE: State.T3      INT: False 	ldw                 [04000000]
-  DEBUG    machine:simulation TICK:  10 PC:   116/0x0074 ADDR:   0 MEM_OUT: 16 SP: 32780 STATE: State.FETCH   INT: False 	                    []
-  DEBUG    machine:simulation TICK:  11 PC:   120/0x0078 ADDR:   0 MEM_OUT: 16 SP: 32780 STATE: State.T1      INT: False 	push immediate 4    [01000004]
-  DEBUG    machine:simulation TICK:  12 PC:   120/0x0078 ADDR:   0 MEM_OUT: 16 SP: 32784 STATE: State.FETCH   INT: False 	                    []
-  DEBUG    machine:simulation TICK:  13 PC:   124/0x007c ADDR:   0 MEM_OUT: 16 SP: 32784 STATE: State.T1      INT: False 	add                 [10000000]
-  DEBUG    machine:simulation TICK:  14 PC:   124/0x007c ADDR:   0 MEM_OUT: 16 SP: 32784 STATE: State.T2      INT: False 	add                 [10000000]
-  DEBUG    machine:simulation TICK:  15 PC:   124/0x007c ADDR:   0 MEM_OUT: 16 SP: 32784 STATE: State.T3      INT: False 	add                 [10000000]
-  DEBUG    machine:simulation TICK:  16 PC:   124/0x007c ADDR:   0 MEM_OUT: 16 SP: 32780 STATE: State.FETCH   INT: False 	                    []
-  DEBUG    machine:simulation TICK:  17 PC:   128/0x0080 ADDR:   0 MEM_OUT: 16 SP: 32780 STATE: State.T1      INT: False 	lea -12             [03FFFFF4]
-  DEBUG    machine:simulation TICK:  18 PC:   128/0x0080 ADDR:   0 MEM_OUT: 16 SP: 32784 STATE: State.FETCH   INT: False 	                    []
-  DEBUG    machine:simulation TICK:  19 PC:   132/0x0084 ADDR:   0 MEM_OUT: 16 SP: 32784 STATE: State.T1      INT: False 	ldw                 [04000000]
-  DEBUG    machine:simulation TICK:  20 PC:   132/0x0084 ADDR:   0 MEM_OUT: 16 SP: 32784 STATE: State.T2      INT: False 	ldw                 [04000000]
-  DEBUG    machine:simulation TICK:  21 PC:   132/0x0084 ADDR:   0 MEM_OUT: 16 SP: 32784 STATE: State.T3      INT: False 	ldw                 [04000000]
-  DEBUG    machine:simulation TICK:  22 PC:   132/0x0084 ADDR:   0 MEM_OUT: 16 SP: 32784 STATE: State.FETCH   INT: False 	                    []
-  DEBUG    machine:simulation TICK:  23 PC:   136/0x0088 ADDR:   0 MEM_OUT: 16 SP: 32784 STATE: State.T1      INT: False 	ldw                 [04000000]
-  DEBUG    machine:simulation TICK:  24 PC:   136/0x0088 ADDR:   0 MEM_OUT: 16 SP: 32784 STATE: State.T2      INT: False 	ldw                 [04000000]
-  DEBUG    machine:simulation TICK:  25 PC:   136/0x0088 ADDR:   0 MEM_OUT: 16 SP: 32784 STATE: State.T3      INT: False 	ldw                 [04000000]
-  DEBUG    machine:simulation TICK:  26 PC:   136/0x0088 ADDR:   0 MEM_OUT: 16 SP: 32784 STATE: State.FETCH   INT: False 	                    []
-  DEBUG    machine:simulationEOF
+  DEBUG    machine:simulation TICK:     0 PC:      4/0x0004 MEM: —                       SP: 32768 STATE: State.FETCH    INT: False
+  DEBUG    machine:simulation TICK:     1 PC:      8/0x0008 MEM: R32 0x0004 0x01000090   SP: 32768 STATE: State.T1       INT: False push immediate 144  [01000090]
+  DEBUG    machine:simulation TICK:     2 PC:      8/0x0008 MEM: W32 0x8000 0x00000090   SP: 32772 STATE: State.FETCH    INT: False                     []
+  DEBUG    machine:simulation TICK:     3 PC:     12/0x000c MEM: R32 0x0008 0x2200006C   SP: 32772 STATE: State.T1       INT: False call 108            [2200006C]
+  DEBUG    machine:simulation TICK:     4 PC:    108/0x006c MEM: W32 0x8004 0x0000000C   SP: 32776 STATE: State.FETCH    INT: False                     []
+  DEBUG    machine:simulation TICK:     5 PC:    112/0x0070 MEM: R32 0x006c 0x03FFFFF8   SP: 32776 STATE: State.T1       INT: False lea -8              [03FFFFF8]
+  DEBUG    machine:simulation TICK:     6 PC:    112/0x0070 MEM: W32 0x8008 0x00008000   SP: 32780 STATE: State.FETCH    INT: False                     []
+  DEBUG    machine:simulation TICK:     7 PC:    116/0x0074 MEM: R32 0x0070 0x04000000   SP: 32780 STATE: State.T1       INT: False ldw                 [04000000]
+  DEBUG    machine:simulation TICK:     8 PC:    116/0x0074 MEM: R32 0x8008 0x00008000   SP: 32780 STATE: State.T2       INT: False ldw                 [04000000]
+  DEBUG    machine:simulation TICK:     9 PC:    116/0x0074 MEM: R32 0x8000 0x00000090   SP: 32780 STATE: State.T3       INT: False ldw                 [04000000]
+  DEBUG    machine:simulation TICK:    10 PC:    116/0x0074 MEM: W32 0x8008 0x00000090   SP: 32780 STATE: State.FETCH    INT: False                     []
+  DEBUG    machine:simulation TICK:    11 PC:    120/0x0078 MEM: R32 0x0074 0x01000004   SP: 32780 STATE: State.T1       INT: False push immediate 4    [01000004]
+  DEBUG    machine:simulation TICK:    12 PC:    120/0x0078 MEM: W32 0x800c 0x00000004   SP: 32784 STATE: State.FETCH    INT: False                     []
+  DEBUG    machine:simulation TICK:    13 PC:    124/0x007c MEM: R32 0x0078 0x10000000   SP: 32784 STATE: State.T1       INT: False add                 [10000000]
+  DEBUG    machine:simulation TICK:    14 PC:    124/0x007c MEM: R32 0x800c 0x00000004   SP: 32784 STATE: State.T2       INT: False add                 [10000000]
+  DEBUG    machine:simulation TICK:    15 PC:    124/0x007c MEM: R32 0x8008 0x00000090   SP: 32784 STATE: State.T3       INT: False add                 [10000000]
+  DEBUG    machine:simulation TICK:    16 PC:    124/0x007c MEM: W32 0x8008 0x00000094   SP: 32780 STATE: State.FETCH    INT: False                     []
+  DEBUG    machine:simulation TICK:    17 PC:    128/0x0080 MEM: R32 0x007c 0x03FFFFF4   SP: 32780 STATE: State.T1       INT: False lea -12             [03FFFFF4]
+  DEBUG    machine:simulation TICK:    18 PC:    128/0x0080 MEM: W32 0x800c 0x00008000   SP: 32784 STATE: State.FETCH    INT: False                     []
+  DEBUG    machine:simulation TICK:    19 PC:    132/0x0084 MEM: R32 0x0080 0x04000000   SP: 32784 STATE: State.T1       INT: False ldw                 [04000000]
+  DEBUG    machine:simulation TICK:    20 PC:    132/0x0084 MEM: R32 0x800c 0x00008000   SP: 32784 STATE: State.T2       INT: False ldw                 [04000000]
+  DEBUG    machine:simulation TICK:    21 PC:    132/0x0084 MEM: R32 0x8000 0x00000090   SP: 32784 STATE: State.T3       INT: False ldw                 [04000000]
+  DEBUG    machine:simulation TICK:    22 PC:    132/0x0084 MEM: W32 0x800c 0x00000090   SP: 32784 STATE: State.FETCH    INT: False                     []
+  DEBUG    machine:simulation TICK:    23 PC:    136/0x0088 MEM: R32 0x0084 0x04000000   SP: 32784 STATE: State.T1       INT: False ldw                 [04000000]
+  DEBUG    machine:simulation TICK:    24 PC:    136/0x0088 MEM: R32 0x800c 0x00000090   SP: 32784 STATE: State.T2       INT: False ldw                 [04000000]
+  DEBUG    machine:simulation TICK:    25 PC:    136/0x0088 MEM: R32 0x0EOF
 
 out_log_tail: |-
-  DEBUG    machine:simulation TICK: 919 PC:   140/0x008c ADDR:   0 MEM_OUT: 16 SP: 32780 STATE: State.FETCH   INT: False 	                    []
-  DEBUG    machine:simulation TICK: 920 PC:   144/0x0090 ADDR:   0 MEM_OUT: 16 SP: 32780 STATE: State.T1      INT: False 	ret -4              [23FFFFFC]
-  DEBUG    machine:simulation TICK: 921 PC:   144/0x0090 ADDR:   0 MEM_OUT: 16 SP: 32776 STATE: State.T2      INT: False 	ret -4              [23FFFFFC]
-  DEBUG    machine:simulation TICK: 922 PC:   144/0x0090 ADDR:   0 MEM_OUT: 16 SP: 32772 STATE: State.T3      INT: False 	ret -4              [23FFFFFC]
-  DEBUG    machine:simulation TICK: 923 PC:    12/0x000c ADDR:   0 MEM_OUT: 16 SP: 32772 STATE: State.FETCH   INT: False 	                    []
-  DEBUG    machine:simulation TICK: 924 PC:    16/0x0010 ADDR:   0 MEM_OUT: 16 SP: 32772 STATE: State.T1      INT: False 	drop                [02000000]
-  DEBUG    machine:simulation TICK: 925 PC:    16/0x0010 ADDR:   0 MEM_OUT: 16 SP: 32768 STATE: State.FETCH   INT: False 	                    []
-  DEBUG    machine:simulation TICK: 926 PC:    20/0x0014 ADDR:   0 MEM_OUT: 16 SP: 32768 STATE: State.T1      INT: False 	halt                [FF000000]
-  DEBUG    machine:simulation TICK: 927 PC:    20/0x0014 ADDR:   0 MEM_OUT: 16 SP: 32768 STATE: State.STOP    INT: False 	                    []
+  DEBUG    machine:simulation TICK:   919 PC:    140/0x008c MEM: W32 0x8008 0x00000493   SP: 32780 STATE: State.FETCH    INT: False                     []
+  DEBUG    machine:simulation TICK:   920 PC:    144/0x0090 MEM: R32 0x008c 0x23FFFFFC   SP: 32780 STATE: State.T1       INT: False ret -4              [23FFFFFC]
+  DEBUG    machine:simulation TICK:   921 PC:    144/0x0090 MEM: R32 0x8008 0x00000493   SP: 32776 STATE: State.T2       INT: False ret -4              [23FFFFFC]
+  DEBUG    machine:simulation TICK:   922 PC:    144/0x0090 MEM: R32 0x8004 0x0000000C   SP: 32772 STATE: State.T3       INT: False ret -4              [23FFFFFC]
+  DEBUG    machine:simulation TICK:   923 PC:     12/0x000c MEM: W32 0x8000 0x00000493   SP: 32772 STATE: State.FETCH    INT: False                     []
+  DEBUG    machine:simulation TICK:   924 PC:     16/0x0010 MEM: R32 0x000c 0x02000000   SP: 32772 STATE: State.T1       INT: False drop                [02000000]
+  DEBUG    machine:simulation TICK:   925 PC:     16/0x0010 MEM: —                       SP: 32768 STATE: State.FETCH    INT: False                     []
+  DEBUG    machine:simulation TICK:   926 PC:     20/0x0014 MEM: R32 0x0010 0xFF000000   SP: 32768 STATE: State.T1       INT: False halt                [FF000000]
+  DEBUG    machine:simulation TICK:   927 PC:     20/0x0014 MEM: —                       SP: 32768 STATE: State.STOP     INT: False                     []
   INFO     machine:simulation output_buffer: [72, 101, 108, 108, 111, 44, 32, 119, 111, 114, 108, 100, 33, 10]
 
 out_code: !!binary |

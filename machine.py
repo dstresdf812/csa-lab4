@@ -34,7 +34,7 @@ class DataPath:
         self.receive_byte: int | None = None
 
     def read_bytes(self, size: int, addr: int) -> bytearray:
-        raw = self.memory[addr: addr + size]
+        raw = self.memory[addr : addr + size]
         value = int.from_bytes(raw, "little")
         self.last_mem_access = ("R", addr, size, value)
         return raw
@@ -49,7 +49,7 @@ class DataPath:
             raise TypeError("Cannot write an uninitialized value")
 
         raw = (data & 0xFFFFFFFF).to_bytes(4, "little")[:size]
-        self.memory[addr: addr + size] = raw
+        self.memory[addr : addr + size] = raw
         self.last_mem_access = ("W", addr, size, int.from_bytes(raw, "little"))
 
     def receive_input(self, byte: int) -> None:
@@ -478,7 +478,7 @@ class ControlUnit:
         state_repr = (
             f"TICK: {self._tick:5} PC: {pc:6}/{pc:#06x} "
             f"MEM: {mem:<23} SP: {self.data_path.sp:5} "
-            f"STATE: {self.state:14} INT: {str(self.is_int):<5}"
+            f"STATE: {self.state:14} INT: {self.is_int!s:<5}"
         )
 
         if self.IR is None:
