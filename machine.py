@@ -225,7 +225,6 @@ class ControlUnit:
             if self.state == State.T3:
                 self.data_path.sp-=4
                 self.data_path.write(4, self.data_path.sp-4, (self.data_path.a + self.data_path.b))
-                print(self.data_path.a+self.data_path.b)
                 self.next_state()
                 self.tick()
                 return
@@ -533,19 +532,23 @@ def main(code_file, input_file):
     with open(code_file, "rb") as file:
         binary_code = file.read()
 
+    input_tokens = []
     with open(input_file, encoding="utf-8") as file:
-        input_text = file.read()
-        input_token = []
-        for char in input_text:
-            input_token.append(char)
+        for line in file:
+            fields = line.split()
+            if fields:
+                tick, token = fields
+                value = 256 if token == "EOF" else int(token, 16)
+                input_tokens.append((int(tick), chr(value)))
 
     output, ticks = simulation(
         binary_code,
-        input_tokens=input_token,
+        input_tokens=input_tokens,
         memory_size=0x10000,
-        limit=2000,
+        limit=20000,
     )
     print("ticks:", ticks)
+    return output, ticks
 
 if __name__ == "__main__":
     logging.getLogger().setLevel(logging.DEBUG)
